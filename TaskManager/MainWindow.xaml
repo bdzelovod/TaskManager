@@ -1,0 +1,207 @@
+﻿<Window x:Class="TaskManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TaskManager"
+        Title="Система управления задачами"
+        Height="700" Width="1200"
+        Background="#F0F8FF">
+
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+       
+        <Style x:Key="DropColumnStyle" TargetType="Border">
+            <Setter Property="Background" Value="#E6F0FA"/>
+            <Setter Property="BorderBrush" Value="#4A90E2"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="5"/>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="DragEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                            To="#FFFFFF" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="DragLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                            To="#E6F0FA" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="Drop">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                            To="#E6F0FA" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+    
+        <StackPanel Orientation="Horizontal" Background="#E6F0FA" Margin="0,0,0,10">
+            <TextBlock Text="Система управления задачами"
+                       FontWeight="Bold" FontSize="20"
+                       Margin="20,10,0,10"
+                       Foreground="#1E5AA8"/>
+            <Button Content="+ Новая задача"
+                    Click="AddTaskButton_Click"
+                    Margin="20,10"
+                    Padding="10,5"
+                    Background="#4A90E2"
+                    Foreground="White"
+                    BorderBrush="#1E5AA8"
+                    FontWeight="SemiBold"/>
+        </StackPanel>
+
+
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+       
+            <Border Grid.Column="0" 
+                    Style="{StaticResource DropColumnStyle}"
+                    AllowDrop="True" Drop="Column_Drop" DragOver="Column_DragOver">
+                <ScrollViewer>
+                    <StackPanel>
+                        <TextBlock Text="To-Do" FontSize="18" FontWeight="SemiBold" Foreground="#1E5AA8" Margin="10,0,10,10"/>
+                        <ItemsControl ItemsSource="{Binding ToDoTasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="5"
+                                          MouseLeftButtonDown="TaskCard_MouseLeftButtonDown"
+                                          Background="Transparent">
+                                        <Border Background="White" Padding="10" CornerRadius="8" BorderBrush="#A3C7E7" BorderThickness="1">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#1E5AA8" VerticalAlignment="Center"/>
+                                                    <Button Content="✕" 
+                                                            ToolTip="Удалить задачу" 
+                                                            Click="DeleteTaskButton_Click"
+                                                            Width="24" Height="24" Margin="8,0,0,0"
+                                                            Background="Transparent" 
+                                                            Foreground="#FF6B6B" 
+                                                            BorderBrush="Transparent"
+                                                            FontWeight="Bold" 
+                                                            FontSize="12" 
+                                                            Cursor="Hand"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Assignee, StringFormat='Исполнитель: {0}'}" 
+                                                           Foreground="#4A7B9D" Margin="0,4,0,0"/>
+                                                <TextBlock Text="{Binding Deadline, StringFormat='Дедлайн: {0:dd.MM.yyyy}', TargetNullValue='Дедлайн: не задан'}" 
+                                                           Foreground="#666666" FontSize="12" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+           
+            <Border Grid.Column="1" 
+                    Style="{StaticResource DropColumnStyle}"
+                    AllowDrop="True" Drop="Column_Drop" DragOver="Column_DragOver">
+                <ScrollViewer>
+                    <StackPanel>
+                        <TextBlock Text="In Progress" FontSize="18" FontWeight="SemiBold" Foreground="#1E5AA8" Margin="10,0,10,10"/>
+                        <ItemsControl ItemsSource="{Binding InProgressTasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="5"
+                                          MouseLeftButtonDown="TaskCard_MouseLeftButtonDown"
+                                          Background="Transparent">
+                                        <Border Background="White" Padding="10" CornerRadius="8" BorderBrush="#A3C7E7" BorderThickness="1">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#1E5AA8" VerticalAlignment="Center"/>
+                                                    <Button Content="✕" 
+                                                            ToolTip="Удалить задачу" 
+                                                            Click="DeleteTaskButton_Click"
+                                                            Width="24" Height="24" Margin="8,0,0,0"
+                                                            Background="Transparent" 
+                                                            Foreground="#FF6B6B" 
+                                                            BorderBrush="Transparent"
+                                                            FontWeight="Bold" 
+                                                            FontSize="12" 
+                                                            Cursor="Hand"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Assignee, StringFormat='Исполнитель: {0}'}" 
+                                                           Foreground="#4A7B9D" Margin="0,4,0,0"/>
+                                                <TextBlock Text="{Binding Deadline, StringFormat='Дедлайн: {0:dd.MM.yyyy}', TargetNullValue='Дедлайн: не задан'}" 
+                                                           Foreground="#666666" FontSize="12" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            
+            <Border Grid.Column="2" 
+                    Style="{StaticResource DropColumnStyle}"
+                    AllowDrop="True" Drop="Column_Drop" DragOver="Column_DragOver">
+                <ScrollViewer>
+                    <StackPanel>
+                        <TextBlock Text="Done" FontSize="18" FontWeight="SemiBold" Foreground="#1E5AA8" Margin="10,0,10,10"/>
+                        <ItemsControl ItemsSource="{Binding DoneTasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="5"
+                                          MouseLeftButtonDown="TaskCard_MouseLeftButtonDown"
+                                          Background="Transparent">
+                                        <Border Background="White" Padding="10" CornerRadius="8" BorderBrush="#A3C7E7" BorderThickness="1">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#1E5AA8" VerticalAlignment="Center"/>
+                                                    <Button Content="✕" 
+                                                            ToolTip="Удалить задачу" 
+                                                            Click="DeleteTaskButton_Click"
+                                                            Width="24" Height="24" Margin="8,0,0,0"
+                                                            Background="Transparent" 
+                                                            Foreground="#FF6B6B" 
+                                                            BorderBrush="Transparent"
+                                                            FontWeight="Bold" 
+                                                            FontSize="12" 
+                                                            Cursor="Hand"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Assignee, StringFormat='Исполнитель: {0}'}" 
+                                                           Foreground="#4A7B9D" Margin="0,4,0,0"/>
+                                                <TextBlock Text="{Binding Deadline, StringFormat='Дедлайн: {0:dd.MM.yyyy}', TargetNullValue='Дедлайн: не задан'}" 
+                                                           Foreground="#666666" FontSize="12" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
